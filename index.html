@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="مغامرة التلال - لعبة سباق سيارات على التلال مع جمع العملات وشراء السيارات">
+<title>مغامرة التلال | Hill Climb Adventure</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b120c'/%3E%3Cpath d='M10 44h44l-6-16H16z' fill='%23ffc843'/%3E%3Ccircle cx='22' cy='46' r='5' fill='%23fff6e6'/%3E%3Ccircle cx='42' cy='46' r='5' fill='%23fff6e6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --font-display: 'Baloo Bhaijaan 2', system-ui, sans-serif;
+    --font-body: 'Tajawal', system-ui, sans-serif;
+    --ink: #23150e;
+    --ink-soft: #4a2f1c;
+    --cream: #fff6e6;
+    --cream-dim: #e8d6bd;
+    --gold: #ffc843;
+    --gold-hi: #ffe08a;
+    --gold-deep: #e08b1c;
+    --teal: #2ec4b6;
+    --danger: #ff5a4d;
+    --panel: rgba(32, 20, 13, 0.88);
+    --panel-solid: #2a1a11;
+    --stroke: rgba(255, 219, 170, 0.16);
+    --stroke-strong: rgba(255, 219, 170, 0.32);
+    --r-xl: 28px;
+    --r-lg: 20px;
+    --r-md: 14px;
+    --r-sm: 10px;
+    --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    overflow: hidden; background: #1b120c; color: var(--cream);
+    font-family: var(--font-body);
+    -webkit-user-select: none; user-select: none;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+  #game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+  .hidden { display: none !important; }
+
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; z-index: 20; overflow: hidden; }
+  .screen.active { display: flex; animation: screenIn 260ms cubic-bezier(.16,1,.3,1); }
+  @keyframes screenIn { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
+
+  .btn {
+    font-family: var(--font-display); font-weight: 800; font-size: 19px;
+    letter-spacing: .2px; border: 0; border-radius: 18px; padding: 13px 30px 15px;
+    color: #40260c; cursor: pointer; position: relative;
+    background: linear-gradient(180deg, #ffe08a 0%, #ffc843 45%, #f0a429 100%);
+    box-shadow: 0 5px 0 #b06c11, 0 14px 24px rgba(0,0,0,.32), inset 0 2px 0 rgba(255,255,255,.55);
+    transition: transform 90ms ease, box-shadow 90ms ease, filter 150ms ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-align: center; line-height: 1;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #b06c11, 0 6px 12px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.5); }
+  .btn:disabled { filter: grayscale(.6) brightness(.75); cursor: not-allowed; }
+  .btn.ghost {
+    background: linear-gradient(180deg, #4d3423 0%, #382315 100%);
+    color: var(--cream); box-shadow: 0 5px 0 #1a0f08, 0 12px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .btn.ghost:active { box-shadow: 0 1px 0 #1a0f08, 0 4px 10px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12); }
+  .btn.teal {
+    background: linear-gradient(180deg, #7ae6da 0%, #2ec4b6 50%, #1a9c91 100%);
+    color: #06312d; box-shadow: 0 5px 0 #106c65, 0 12px 20px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.45);
+  }
+  .btn.teal:active { box-shadow: 0 1px 0 #106c65, 0 4px 10px rgba(0,0,0,.3); }
+  .btn.sm { font-size: 15px; padding: 10px 18px 12px; border-radius: 14px; }
+  .btn.wide { width: 100%; }
+
+  .icon-btn {
+    width: 46px; height: 46px; border-radius: 14px; border: 1px solid var(--stroke);
+    background: rgba(28,17,11,.72); color: var(--cream); display: grid; place-items: center;
+    cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: transform 100ms ease, background 150ms ease;
+  }
+  .icon-btn:active { transform: scale(.94); background: rgba(60,38,24,.9); }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .icon-btn.off { opacity: .45; }
+
+  #splash { background: #0d0805; }
+  #splashCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .splash-veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(12,7,4,.30) 0%, rgba(12,7,4,0) 32%, rgba(12,7,4,.10) 55%, rgba(12,7,4,.86) 88%, #0f0906 100%);
+    pointer-events: none;
+  }
+  .splash-top { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 16px; left: 16px; display: flex; justify-content: space-between; align-items: center; z-index: 3; }
+  .brand-chip {
+    font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    color: rgba(255,246,230,.7); text-transform: uppercase; padding: 7px 13px;
+    border: 1px solid rgba(255,246,230,.18); border-radius: 999px; backdrop-filter: blur(6px);
+  }
+  .splash-content {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: flex-start; align-items: center; gap: 6px;
+    padding: 9vh 22px calc(30px + env(safe-area-inset-bottom)); z-index: 2; text-align: center;
+  }
+  .splash-kicker {
+    font-family: var(--font-body); font-weight: 700; font-size: 13px; letter-spacing: 4px;
+    color: var(--gold-hi); text-transform: uppercase; opacity: .95; margin-bottom: 2px;
+  }
+  .splash-title {
+    font-family: var(--font-display); font-weight: 800; margin: 0;
+    font-size: clamp(42px, 11.5vw, 84px); line-height: 1.02; color: var(--cream);
+    text-shadow: 0 6px 0 rgba(120,58,10,.55), 0 16px 34px rgba(0,0,0,.55);
+    letter-spacing: -1px;
+  }
+  .splash-title em { font-style: normal; color: var(--gold); display: block; }
+  .splash-sub {
+    font-size: 15px; font-weight: 600; color: #35200f; margin: 6px 0 0; max-width: 340px; line-height: 1.55;
+    text-shadow: 0 1px 1px rgba(255,255,255,.45);
+  }
+  .splash-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 330px; margin-top: auto; padding-bottom: 4px; }
+  .splash-note { font-size: 12.5px; color: rgba(255,246,230,.72); margin-top: 6px; }
+
+  #garage { background: radial-gradient(120% 80% at 50% 0%, #3b2416 0%, #1b120c 60%, #120c08 100%); }
+  .garage-glow {
+    position: absolute; width: 620px; height: 620px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,180,84,.20) 0%, rgba(255,150,60,0) 70%);
+    top: -260px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  }
+  .garage-header {
+    position: relative; z-index: 3; display: flex; align-items: center; gap: 10px;
+    padding: max(14px, env(safe-area-inset-top)) 16px 10px;
+  }
+  .garage-title { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin: 0; flex: 1; }
+  .wallet { display: flex; gap: 8px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px 8px; border-radius: 999px;
+    background: rgba(20,12,7,.72); border: 1px solid var(--stroke); font-family: var(--font-display);
+    font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .chip svg { width: 17px; height: 17px; }
+  .chip.gold-c { color: var(--gold-hi); }
+  .chip.teal-c { color: #8ef0e6; }
+
+  .car-strip {
+    position: relative; z-index: 2; flex: 1; display: flex; align-items: center; gap: 16px;
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    padding: 6px 24px 10px; scrollbar-width: none;
+  }
+  .car-strip::-webkit-scrollbar { display: none; }
+  .car-card {
+    flex: 0 0 min(78vw, 340px); scroll-snap-align: center;
+    background: linear-gradient(180deg, rgba(64,41,26,.92) 0%, rgba(34,21,14,.94) 100%);
+    border: 1px solid var(--stroke); border-radius: var(--r-xl); padding: 14px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.07);
+    display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden;
+    transition: border-color 200ms, transform 200ms;
+  }
+  .car-card.selected { border-color: rgba(255,200,67,.62); }
+  .car-card.locked .car-preview { filter: saturate(.55) brightness(.72); }
+  .car-preview-wrap {
+    position: relative; border-radius: 18px; overflow: hidden;
+    background: radial-gradient(90% 90% at 50% 20%, #6a4630 0%, #2c1c13 100%);
+    border: 1px solid rgba(0,0,0,.3);
+  }
+  .car-preview { display: block; width: 100%; height: auto; }
+  .car-badge {
+    position: absolute; top: 10px; right: 10px; font-family: var(--font-display); font-size: 11px;
+    font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(12,7,4,.72);
+    color: var(--cream); letter-spacing: .4px; border: 1px solid rgba(255,255,255,.12);
+  }
+  .car-badge.owned { color: #8ef0e6; border-color: rgba(46,196,182,.4); }
+  .car-name { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin: 0; line-height: 1.1; }
+  .car-desc {
+    font-size: 13px; color: rgba(255,246,230,.58); margin: -6px 0 0; line-height: 1.4;
+    height: 37px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .stats { display: flex; flex-direction: column; gap: 7px; }
+  .stat { display: flex; align-items: center; gap: 9px; font-size: 12px; color: rgba(255,246,230,.62); }
+  .stat b { font-weight: 700; width: 40px; flex: none; }
+  .stat-track { flex: 1; height: 7px; border-radius: 999px; background: rgba(0,0,0,.42); overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffb648, #ffe08a); }
+  .stat-fill.t2 { background: linear-gradient(90deg, #2ec4b6, #7ae6da); }
+  .stat-fill.t3 { background: linear-gradient(90deg, #b98cff, #e0c9ff); }
+  .car-action { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+  .price-tag { font-family: var(--font-display); font-weight: 800; font-size: 19px; display: flex; align-items: center; gap: 6px; color: var(--gold-hi); }
+  .price-tag svg { width: 18px; height: 18px; }
+  .owned-tag { font-family: var(--font-display); font-weight: 700; color: #8ef0e6; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .garage-footer {
+    position: relative; z-index: 3; padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .garage-meta { display: flex; justify-content: center; gap: 18px; font-size: 12px; color: rgba(255,246,230,.5); }
+  .garage-meta b { color: var(--cream); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; justify-content: center; gap: 6px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,246,230,.22); transition: all 200ms; }
+  .dot.on { background: var(--gold); width: 20px; border-radius: 999px; }
+
+  #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
+  #hud button, #hud .chip, #hud .hud-chip { pointer-events: auto; }
+  #hud.active { display: block; }
+  .hud-top {
+    position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .hud-left { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
+  .hud-right { display: flex; align-items: center; gap: 8px; }
+  .hud-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 7px; border-radius: 999px;
+    background: rgba(22,13,8,.68); border: 1px solid rgba(255,219,170,.16);
+    font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--cream);
+    font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0,0,0,.24);
+  }
+  .hud-chip svg { width: 17px; height: 17px; }
+  .hud-chip.coin { color: #ffe08a; }
+  .hud-chip.gem { color: #8ef0e6; }
+  .fuel-wrap {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+    background: rgba(22,13,8,.66); border: 1px solid rgba(255,219,170,.16);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .fuel-wrap svg { width: 16px; height: 16px; color: #ffcf6b; flex: none; }
+  .fuel-track { width: 74px; height: 8px; border-radius: 999px; background: rgba(0,0,0,.5); overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+  .fuel-fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #2ec4b6, #8ef0e6); transition: width 120ms linear, background 300ms; }
+  .fuel-fill.low { background: linear-gradient(90deg, #ff8a3d, #ffd166); }
+  .fuel-fill.crit { background: linear-gradient(90deg, #ff4d4d, #ff8a3d); }
+  .distance-wrap { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; pointer-events: none; }
+  .distance-val {
+    font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1;
+    color: var(--cream); text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.5);
+    font-variant-numeric: tabular-nums;
+  }
+  .distance-unit { font-size: 11px; letter-spacing: 2px; color: rgba(255,246,230,.55); font-weight: 700; }
+
+  .pedals {
+    direction: ltr;
+    position: absolute; bottom: calc(20px + env(safe-area-inset-bottom)); left: 18px; right: 18px;
+    display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
+  }
+  .pedal {
+    pointer-events: auto; width: 88px; height: 88px; border-radius: 50%; border: 0;
+    display: grid; place-items: center; cursor: pointer; position: relative;
+    transition: transform 80ms ease, box-shadow 80ms ease;
+    -webkit-user-select: none; user-select: none;
+  }
+  .pedal.gas {
+    background: radial-gradient(120% 100% at 50% 10%, #7ae6da 0%, #2ec4b6 48%, #16867d 100%);
+    box-shadow: 0 7px 0 #0e5f58, 0 16px 26px rgba(0,0,0,.38), inset 0 3px 0 rgba(255,255,255,.4);
+    color: #04332f;
+  }
+  .pedal.brake {
+    background: radial-gradient(120% 100% at 50% 10%, #ff9d8f 0%, #ff5a4d 48%, #c02f25 100%);
+    box-shadow: 0 7px 0 #8a1f18, 0 16px 26px rgba(0,0,0,.38), inset 0 3px 0 rgba(255,255,255,.35);
+    color: #4a0f0a;
+  }
+  .pedal:active, .pedal.on { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(0,0,0,.4), 0 6px 12px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.3); }
+  .pedal svg { width: 38px; height: 38px; }
+  .pedal span { position: absolute; bottom: 12px; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: .5px; opacity: .8; }
+
+  .air-badge {
+    position: absolute; left: 50%; top: 26%; transform: translate(-50%, -50%) scale(.9);
+    font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--gold-hi);
+    text-shadow: 0 4px 0 rgba(0,0,0,.4), 0 0 26px rgba(255,190,80,.6);
+    opacity: 0; transition: opacity 180ms, transform 180ms; pointer-events: none; text-align: center;
+  }
+  .air-badge.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(10,6,3,.62); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  }
+  .overlay.active { display: flex; animation: fadeIn 200ms ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .panel {
+    width: 100%; max-width: 400px; background: linear-gradient(180deg, #3a2417 0%, #22150e 100%);
+    border: 1px solid var(--stroke-strong); border-radius: var(--r-xl); padding: 24px 20px 20px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.08);
+    animation: panelIn 300ms cubic-bezier(.16,1,.3,1);
+  }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+  .panel h2 { font-family: var(--font-display); font-weight: 800; font-size: 30px; margin: 0 0 4px; text-align: center; }
+  .panel .sub { text-align: center; font-size: 13px; color: rgba(255,246,230,.55); margin: 0 0 18px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 18px; }
+  .result-cell {
+    background: rgba(0,0,0,.26); border: 1px solid rgba(255,219,170,.1); border-radius: var(--r-md);
+    padding: 12px; text-align: center;
+  }
+  .result-cell .k { font-size: 11px; color: rgba(255,246,230,.5); font-weight: 700; letter-spacing: .5px; }
+  .result-cell .v { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .result-cell.wide { grid-column: 1 / -1; }
+  .result-cell .v.gold { color: var(--gold-hi); }
+  .result-cell .v.teal { color: #8ef0e6; }
+  .panel-actions { display: flex; flex-direction: column; gap: 10px; }
+  .panel-actions.row { flex-direction: row; }
+  .panel-actions.row .btn { flex: 1; padding-left: 12px; padding-right: 12px; }
+  .record-tag {
+    display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 12px;
+    color: #06312d; background: linear-gradient(180deg,#8ef0e6,#2ec4b6); padding: 4px 10px;
+    border-radius: 999px; margin-bottom: 8px;
+  }
+  .help-list { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 20px; }
+  .help-row { display: flex; gap: 12px; align-items: flex-start; }
+  .help-ico {
+    width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center;
+    background: rgba(255,200,67,.12); border: 1px solid rgba(255,200,67,.24); color: var(--gold-hi);
+  }
+  .help-ico svg { width: 19px; height: 19px; }
+  .help-row h4 { margin: 0 0 2px; font-family: var(--font-display); font-size: 15px; font-weight: 700; }
+  .help-row p { margin: 0; font-size: 13px; color: rgba(255,246,230,.58); line-height: 1.45; }
+  .toggles { display: flex; gap: 10px; margin-bottom: 18px; }
+  .toggle {
+    flex: 1; padding: 12px 8px; border-radius: var(--r-md); border: 1px solid var(--stroke);
+    background: rgba(0,0,0,.24); color: var(--cream); font-family: var(--font-display); font-weight: 700;
+    font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .toggle svg { width: 17px; height: 17px; }
+  .toggle.on { background: rgba(46,196,182,.16); border-color: rgba(46,196,182,.45); color: #8ef0e6; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: calc(140px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(14px);
+    background: rgba(20,12,7,.94); border: 1px solid var(--stroke-strong); color: var(--cream);
+    font-family: var(--font-display); font-weight: 700; font-size: 14px; padding: 10px 18px;
+    border-radius: 999px; z-index: 60; opacity: 0; pointer-events: none;
+    transition: opacity 220ms, transform 220ms; box-shadow: 0 10px 24px rgba(0,0,0,.4); white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 720px) {
+    .pedal { width: 96px; height: 96px; }
+    .car-card { flex-basis: 320px; }
+    .splash-content { padding-bottom: 48px; }
+  }
+  @media (max-height: 620px) {
+    .splash-title { font-size: clamp(38px, 10vw, 62px); }
+    .splash-sub { margin-bottom: 10px; font-size: 13px; }
+    .pedal { width: 74px; height: 74px; }
+    .pedal svg { width: 32px; height: 32px; }
+    .panel { padding: 18px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-coin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.2" fill="#ffc843" stroke="#9c5c0c" stroke-width="1.8"/>
+    <circle cx="12" cy="12" r="5" fill="none" stroke="#dd8d19" stroke-width="1.7"/>
+    <path d="M8.4 9.2a4.6 4.6 0 0 1 3-1.5" fill="none" stroke="#fff3cf" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-gold" viewBox="0 0 24 24">
+    <path d="M3.6 17.2h16.8l-2.1-5.4H5.7z" fill="#ffd166" stroke="#9c5c0c" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M6.4 11.8h11.2l-1.1-2.8H7.5z" fill="#ffe9a8" stroke="#9c5c0c" stroke-width="1.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-fuel" viewBox="0 0 24 24">
+    <path d="M5 20.5V6.2A2.2 2.2 0 0 1 7.2 4h4.6a2.2 2.2 0 0 1 2.2 2.2v14.3M3.4 20.5h12.2M6.8 8.6h5.4"
+      fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M14 10.4h2.6a1.6 1.6 0 0 1 1.6 1.6v3.6a1.7 1.7 0 0 0 3.4 0V9.4l-2-2.4"
+      fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24">
+    <rect x="7" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/>
+    <rect x="13.4" y="5" width="3.6" height="14" rx="1.6" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <path d="M8.5 5.6c0-.9 1-1.5 1.8-1L18.6 11c.8.5.8 1.6 0 2.1l-8.3 5.4c-.8.5-1.8-.1-1.8-1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24">
+    <path d="M4 9.4h3.2L12 5.6v12.8L7.2 14.6H4z" fill="currentColor"/>
+    <path d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24">
+    <path d="M4 9.4h3.2L12 5.6v12.8L7.2 14.6H4z" fill="currentColor"/>
+    <path d="m15.4 9.4 4.4 5.2M19.8 9.4l-4.4 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-music" viewBox="0 0 24 24">
+    <circle cx="7.4" cy="17.4" r="3.1" fill="currentColor"/>
+    <circle cx="17.6" cy="15.4" r="3.1" fill="currentColor"/>
+    <path d="M10.5 17.4V7.2l10.2-2.4v10.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M9 5.5 16.5 12 9 18.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="m5.5 12.6 4.4 4.3 8.6-9.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24">
+    <rect x="5.2" y="10.4" width="13.6" height="9.4" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    <path d="M8.4 10.2V8a3.6 3.6 0 0 1 7.2 0v2.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-gas" viewBox="0 0 24 24">
+    <path d="m5.6 12.6 6.4-6.4 6.4 6.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m5.6 18.6 6.4-6.4 6.4 6.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-brake" viewBox="0 0 24 24">
+    <path d="M7.8 4.2h8.4l3.6 3.6v8.4l-3.6 3.6H7.8l-3.6-3.6V7.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="9.4" y="10" width="5.2" height="4" rx="1.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M7 5.6H4.4v1.6A3 3 0 0 0 7.2 10M17 5.6h2.6v1.6A3 3 0 0 1 16.8 10M12 14v3.4M8.6 20.2h6.8l-.8-2.8H9.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-road" viewBox="0 0 24 24">
+    <path d="M8.2 3.4 5 20.6M15.8 3.4 19 20.6M12 4.4v2.8M12 10.6v2.8M12 16.8V20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-skull" viewBox="0 0 24 24">
+    <path d="M12 3.4c-4.2 0-7 2.9-7 6.7 0 2.3 1 3.6 2.3 4.6.8.6 1.2 1.2 1.2 2.1v1.4c0 1.3 1 2.4 2.4 2.4h2.2c1.4 0 2.4-1.1 2.4-2.4v-1.4c0-.9.4-1.5 1.2-2.1C18 13.7 19 12.4 19 10.1c0-3.8-2.8-6.7-7-6.7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="9.4" cy="10" r="1.5" fill="currentColor"/>
+    <circle cx="14.6" cy="10" r="1.5" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<canvas id="game"></canvas>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash">
+  <canvas id="splashCanvas"></canvas>
+  <div class="splash-veil"></div>
+  <div class="splash-top">
+    <div class="brand-chip">HILL CLIMB ADVENTURE</div>
+    <button class="icon-btn" id="splashSound" aria-label="الصوت">
+      <svg><use href="#i-sound"/></svg>
+    </button>
+  </div>
+  <div class="splash-content">
+    <div class="splash-kicker">ADVENTURE</div>
+    <h1 class="splash-title">مغامرة<em>التلال</em></h1>
+    <p class="splash-sub">قُد سيارتك فوق التلال، اجمع العملات والذهب، وافتح سيارات أسطورية.</p>
+    <div class="splash-actions">
+      <button class="btn" id="btnStart">ابدأ اللعب</button>
+      <button class="btn ghost" id="btnHelp">طريقة اللعب</button>
+    </div>
+    <div class="splash-note">تعمل على الجوال والكمبيوتر وكل المتصفحات</div>
+  </div>
+</div>
+
+<!-- GARAGE -->
+<div class="screen" id="garage">
+  <div class="garage-glow"></div>
+  <div class="garage-header">
+    <button class="icon-btn" id="btnGarageBack" aria-label="رجوع"><svg><use href="#i-back"/></svg></button>
+    <h2 class="garage-title">المرآب</h2>
+    <div class="wallet">
+      <div class="chip gold-c"><svg><use href="#i-coin"/></svg><span id="walletCoins">0</span></div>
+      <div class="chip teal-c"><svg><use href="#i-gold"/></svg><span id="walletGold">0</span></div>
+    </div>
+  </div>
+  <div class="car-strip" id="carStrip"></div>
+  <div class="garage-footer">
+    <div class="dots" id="garageDots"></div>
+    <div class="garage-meta">
+      <span>أفضل مسافة <b id="bestDist">0</b> م</span>
+      <span>السيارات <b id="ownedCount">1</b>/6</span>
+    </div>
+    <button class="btn wide" id="btnDrive">انطلق</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="hud-chip coin"><svg><use href="#i-coin"/></svg><span id="hudCoins">0</span></div>
+      <div class="hud-chip gem"><svg><use href="#i-gold"/></svg><span id="hudGold">0</span></div>
+      <div class="fuel-wrap">
+        <svg><use href="#i-fuel"/></svg>
+        <div class="fuel-track"><div class="fuel-fill" id="fuelFill"></div></div>
+      </div>
+    </div>
+    <div class="distance-wrap">
+      <div class="distance-val" id="hudDist">0</div>
+      <div class="distance-unit">متر</div>
+    </div>
+    <div class="hud-right">
+      <button class="icon-btn" id="btnPause" aria-label="إيقاف"><svg><use href="#i-pause"/></svg></button>
+    </div>
+  </div>
+  <div class="air-badge" id="airBadge"></div>
+  <div class="pedals">
+    <button class="pedal brake" id="btnBrake" aria-label="فرامل">
+      <svg><use href="#i-brake"/></svg><span>فرامل</span>
+    </button>
+    <button class="pedal gas" id="btnGas" aria-label="بنزين">
+      <svg><use href="#i-gas"/></svg><span>بنزين</span>
+    </button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div class="overlay" id="ovPause">
+  <div class="panel">
+    <h2>توقف مؤقت</h2>
+    <p class="sub">خذ نفساً، التلال تنتظرك</p>
+    <div class="toggles">
+      <button class="toggle on" id="tgMusic"><svg><use href="#i-music"/></svg>الموسيقى</button>
+      <button class="toggle on" id="tgSfx"><svg><use href="#i-sound"/></svg>الأصوات</button>
+    </div>
+    <div class="panel-actions">
+      <button class="btn" id="btnResume">متابعة</button>
+      <button class="btn ghost" id="btnRestartPause">إعادة من البداية</button>
+      <button class="btn ghost" id="btnToGarage">المرآب</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="overlay" id="ovOver">
+  <div class="panel">
+    <div style="text-align:center"><span class="record-tag hidden" id="recordTag">رقم قياسي جديد</span></div>
+    <h2 id="overTitle">انتهت الجولة</h2>
+    <p class="sub" id="overReason">اصطدمت رأس السائق بالأرض</p>
+    <div class="result-grid">
+      <div class="result-cell">
+        <div class="k">المسافة</div>
+        <div class="v" id="resDist">0 م</div>
+      </div>
+      <div class="result-cell">
+        <div class="k">عملات الجولة</div>
+        <div class="v gold" id="resCoins">0</div>
+      </div>
+      <div class="result-cell">
+        <div class="k">ذهب الجولة</div>
+        <div class="v teal" id="resGold">0</div>
+      </div>
+      <div class="result-cell">
+        <div class="k">مكافأة المسافة</div>
+        <div class="v" id="resBonus">0</div>
+      </div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn" id="btnRetry">حاول مرة أخرى</button>
+      <button class="btn ghost" id="btnOverGarage">المرآب لشراء سيارة</button>
+    </div>
+  </div>
+</div>
+
+<!-- HELP -->
+<div class="overlay" id="ovHelp">
+  <div class="panel">
+    <h2>طريقة اللعب</h2>
+    <p class="sub">بسيطة… لكن التلال لا ترحم</p>
+    <div class="help-list">
+      <div class="help-row">
+        <div class="help-ico"><svg><use href="#i-gas"/></svg></div>
+        <div><h4>البنزين</h4><p>اضغط الزر الأخضر للتسارع. في الهواء يرفع مقدمة السيارة للخلف.</p></div>
+      </div>
+      <div class="help-row">
+        <div class="help-ico"><svg><use href="#i-brake"/></svg></div>
+        <div><h4>الفرامل</h4><p>اضغط الزر الأحمر للتباطؤ أو الرجوع للخلف، وفي الهواء يميل المقدمة للأمام.</p></div>
+      </div>
+      <div class="help-row">
+        <div class="help-ico"><svg><use href="#i-coin"/></svg></div>
+        <div><h4>العملات والذهب</h4><p>اجمع العملات الذهبية والسبائك على الطريق. الذهب نادر ويشتري أقوى السيارات.</p></div>
+      </div>
+      <div class="help-row">
+        <div class="help-ico"><svg><use href="#i-fuel"/></svg></div>
+        <div><h4>الوقود</h4><p>راقب عدّاد الوقود، والتقط عبوات البنزين قبل أن ينفد.</p></div>
+      </div>
+      <div class="help-row">
+        <div class="help-ico"><svg><use href="#i-skull"/></svg></div>
+        <div><h4>لا تنقلب</h4><p>إذا لمس رأس السائق الأرض تنتهي الجولة. وازن السيارة في الهواء.</p></div>
+      </div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn" id="btnHelpClose">فهمت</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. UTILITIES
+     ============================================================ */
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const $ = (s) => document.querySelector(s);
+  const TAU = Math.PI * 2;
+
+  function roundRect(c, x, y, w, h, r) {
+    const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.lineTo(x + w - rr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr);
+    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr);
+    c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  }
+
+  /* ============================================================
+     2. SOUND  (Web Audio API — no external files)
+     ============================================================ */
+  const Sound = {
+    ctx: null, master: null, sfxBus: null, musicBus: null,
+    engineGain: null, engineOsc: null, engineOsc2: null, engineFilter: null,
+    musicOn: true, sfxOn: true, musicTimer: null, nextNote: 0, step: 0,
+    bpm: 100,
+
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try { this.ctx = new AC(); } catch (e) { return; }
+      const c = this.ctx;
+
+      this.master = c.createGain();
+      this.master.gain.value = 0.85;
+      this.master.connect(c.destination);
+
+      this.sfxBus = c.createGain();
+      this.sfxBus.gain.value = 0.9;
+      this.sfxBus.connect(this.master);
+
+      this.musicBus = c.createGain();
+      this.musicBus.gain.value = 0.42;
+      this.musicBus.connect(this.master);
+
+      // engine
+      this.engineFilter = c.createBiquadFilter();
+      this.engineFilter.type = 'lowpass';
+      this.engineFilter.frequency.value = 620;
+      this.engineFilter.Q.value = 3;
+      this.engineGain = c.createGain();
+      this.engineGain.gain.value = 0;
+      this.engineFilter.connect(this.engineGain);
+      this.engineGain.connect(this.sfxBus);
+
+      this.engineOsc = c.createOscillator();
+      this.engineOsc.type = 'sawtooth';
+      this.engineOsc.frequency.value = 55;
+      this.engineOsc2 = c.createOscillator();
+      this.engineOsc2.type = 'square';
+      this.engineOsc2.frequency.value = 27.5;
+      const g2 = c.createGain();
+      g2.gain.value = 0.5;
+      this.engineOsc.connect(this.engineFilter);
+      this.engineOsc2.connect(g2);
+      g2.connect(this.engineFilter);
+      this.engineOsc.start();
+      this.engineOsc2.start();
+
+      this.startMusic();
+    },
+
+    resume() {
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+
+    engine(rpm, load) {
+      if (!this.ctx || !this.engineGain) return;
+      const t = this.ctx.currentTime;
+      const f = 48 + rpm * 105;
+      this.engineOsc.frequency.setTargetAtTime(f, t, 0.06);
+      this.engineOsc2.frequency.setTargetAtTime(f * 0.5, t, 0.06);
+      this.engineFilter.frequency.setTargetAtTime(420 + rpm * 900 + load * 300, t, 0.08);
+      const g = this.sfxOn ? 0.015 + load * 0.055 + rpm * 0.012 : 0;
+      this.engineGain.gain.setTargetAtTime(g, t, 0.09);
+    },
+
+    engineOff() {
+      if (!this.ctx || !this.engineGain) return;
+      this.engineGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+    },
+
+    tone(freq, dur, type, vol, slideTo, bus) {
+      if (!this.ctx || !this.sfxOn) return;
+      const c = this.ctx, t = c.currentTime;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(bus || this.sfxBus);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    },
+
+    noise(dur, vol, filterFrom, filterTo) {
+      if (!this.ctx || !this.sfxOn) return;
+      const c = this.ctx, t = c.currentTime;
+      const len = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const f = c.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(filterFrom || 1400, t);
+      f.frequency.exponentialRampToValueAtTime(filterTo || 180, t + dur);
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol || 0.3, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(this.sfxBus);
+      src.start(t);
+    },
+
+    coin() {
+      this.tone(1180, 0.08, 'square', 0.09);
+      setTimeout(() => this.tone(1720, 0.11, 'square', 0.07), 55);
+    },
+    gold() {
+      const notes = [784, 988, 1175, 1568];
+      notes.forEach((n, i) => setTimeout(() => this.tone(n, 0.18, 'triangle', 0.1), i * 65));
+    },
+    fuel() {
+      this.tone(420, 0.13, 'triangle', 0.12, 720);
+      setTimeout(() => this.tone(720, 0.16, 'triangle', 0.1), 90);
+    },
+    crash() {
+      this.noise(0.42, 0.42, 1600, 120);
+      this.tone(90, 0.32, 'sine', 0.3, 38);
+    },
+    click() { this.tone(520, 0.05, 'square', 0.05); },
+    buy() {
+      this.tone(660, 0.1, 'triangle', 0.12);
+      setTimeout(() => this.tone(880, 0.1, 'triangle', 0.11), 80);
+      setTimeout(() => this.tone(1320, 0.2, 'triangle', 0.1), 160);
+    },
+    deny() { this.tone(180, 0.16, 'square', 0.08, 120); },
+    land() { this.noise(0.12, 0.16, 900, 200); },
+
+    /* ---- music sequencer ---- */
+    startMusic() {
+      if (!this.ctx || this.musicTimer) return;
+      this.nextNote = this.ctx.currentTime + 0.15;
+      this.step = 0;
+      this.musicTimer = setInterval(() => this.schedule(), 55);
+    },
+    stopMusic() {
+      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    },
+    setMusic(on) {
+      this.musicOn = on;
+      if (this.musicBus) this.musicBus.gain.setTargetAtTime(on ? 0.42 : 0, this.ctx.currentTime, 0.1);
+    },
+    schedule() {
+      if (!this.ctx) return;
+      if (!this.musicOn) { this.nextNote = this.ctx.currentTime + 0.1; return; }
+      const eighth = 60 / this.bpm / 2;
+      while (this.nextNote < this.ctx.currentTime + 0.4) {
+        this.playStep(this.step % 32, this.nextNote, eighth);
+        this.nextNote += eighth;
+        this.step++;
+      }
+    },
+    playStep(s, t, eighth) {
+      const c = this.ctx;
+      const bar = Math.floor(s / 8);
+      const chords = [
+        { bass: 146.83, pad: [146.83, 185.0, 220.0] },
+        { bass: 110.0, pad: [110.0, 138.59, 164.81] },
+        { bass: 123.47, pad: [123.47, 146.83, 185.0] },
+        { bass: 98.0, pad: [98.0, 123.47, 146.83] }
+      ];
+      const ch = chords[bar % 4];
+      const inBar = s % 8;
+
+      // soft pad on bar start
+      if (inBar === 0) {
+        ch.pad.forEach((f, i) => {
+          const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+          o.type = i === 2 ? 'sine' : 'triangle';
+          o.frequency.value = f * 2;
+          o.detune.value = i * 4 - 4;
+          lp.type = 'lowpass'; lp.frequency.value = 1300;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.022, t + 0.35);
+          g.gain.linearRampToValueAtTime(0.0001, t + eighth * 8.4);
+          o.connect(lp); lp.connect(g); g.connect(this.musicBus);
+          o.start(t); o.stop(t + eighth * 8.6);
+        });
+      }
+
+      // bass
+      if (inBar === 0 || inBar === 3 || inBar === 4 || inBar === 6) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.value = ch.bass;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(inBar === 0 ? 0.12 : 0.082, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 1.6);
+        o.connect(g); g.connect(this.musicBus);
+        o.start(t); o.stop(t + eighth * 1.7);
+      }
+
+      // plucked melody (D major pentatonic)
+      const mel = [587.33, 0, 440, 493.88, 0, 369.99, 440, 0,
+                   587.33, 0, 659.25, 0, 493.88, 440, 0, 0,
+                   493.88, 0, 440, 369.99, 0, 0, 369.99, 440,
+                   587.33, 0, 493.88, 0, 440, 0, 0, 0];
+      const f = mel[s];
+      if (f) {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.045, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + eighth * 1.25);
+        o.connect(g); g.connect(this.musicBus);
+        o.start(t); o.stop(t + eighth * 1.3);
+      }
+    }
+  };
+
+  /* ============================================================
+     3. TERRAIN  (smooth analytic heightfield)
+     ============================================================ */
+  const TER = {
+    height(x) {
+      if (x < 420) return 0;
+      const t = clamp((x - 420) / 1000, 0, 1);
+      const ramp = t * t * (3 - 2 * t);
+      const grow = 1 + clamp((x - 420) / 26000, 0, 1) * 0.62;
+      const s = 0.52 * Math.sin(x * 0.00235) +
+                0.31 * Math.sin(x * 0.00561 + 1.7) +
+                0.105 * Math.sin(x * 0.0113 + 0.4);
+      return -ramp * 76 * grow * s;
+    },
+    slope(x) { return (this.height(x + 2.5) - this.height(x - 2.5)) / 5; }
+  };
+
+  const START_X = 80;
+  const PX_PER_M = 20;
+
+  /* ============================================================
+     4. VEHICLES — art + physics specs
+     ============================================================ */
+  const OUT = '#2b1509';
+  const bodyGrad = (c, y0, y1, a, b) => {
+    const g = c.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    return g;
+  };
+
+  function drawWheel(c, x, y, r, spin, rimA, rimB) {
+    c.save();
+    c.translate(x, y);
+    // tire
+    c.beginPath(); c.arc(0, 0, r, 0, TAU);
+    c.fillStyle = '#241a16'; c.fill();
+    c.lineWidth = 3.5; c.strokeStyle = '#0e0908'; c.stroke();
+    // tread
+    c.save();
+    c.beginPath(); c.arc(0, 0, r - 2.5, 0, TAU); c.clip();
+    c.rotate(spin);
+    c.strokeStyle = 'rgba(255,255,255,.07)';
+    c.lineWidth = 3;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * (r - 7), Math.sin(a) * (r - 7));
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      c.stroke();
+    }
+    c.restore();
+    // rim
+    c.save();
+    c.rotate(spin);
+    c.beginPath(); c.arc(0, 0, r * 0.56, 0, TAU);
+    const g = c.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, rimA || '#f6ecda'); g.addColorStop(1, rimB || '#b9a184');
+    c.fillStyle = g; c.fill();
+    c.lineWidth = 2.2; c.strokeStyle = OUT; c.stroke();
+    // rim ring + spokes
+    c.beginPath(); c.arc(0, 0, r * 0.44, 0, TAU);
+    c.strokeStyle = 'rgba(120,95,65,.5)'; c.lineWidth = Math.max(1.6, r * 0.07); c.stroke();
+    c.strokeStyle = 'rgba(88,60,36,.32)';
+    c.lineWidth = Math.max(1.6, r * 0.08);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * TAU + 0.4;
+      c.beginPath();
+      c.moveTo(Math.cos(a) * r * 0.2, Math.sin(a) * r * 0.2);
+      c.lineTo(Math.cos(a) * r * 0.44, Math.sin(a) * r * 0.44);
+      c.stroke();
+    }
+    c.beginPath(); c.arc(0, 0, r * 0.23, 0, TAU);
+    c.fillStyle = '#7a6248'; c.fill();
+    c.lineWidth = 1.6; c.strokeStyle = 'rgba(40,24,12,.55)'; c.stroke();
+    c.beginPath(); c.arc(-r * 0.05, -r * 0.05, r * 0.1, 0, TAU);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fill();
+    c.restore();
+    c.restore();
+  }
+
+  function drawDriver(c, hx, hy) {
+    // torso
+    roundRect(c, hx - 10, hy + 6, 20, 18, 7);
+    c.fillStyle = '#456a8f'; c.fill();
+    c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke();
+    // arm
+    c.beginPath();
+    c.moveTo(hx + 6, hy + 12);
+    c.lineTo(hx + 16, hy + 16);
+    c.lineWidth = 5; c.strokeStyle = '#456a8f'; c.lineCap = 'round'; c.stroke();
+    // helmet
+    c.beginPath(); c.arc(hx, hy, 10.5, 0, TAU);
+    c.fillStyle = bodyGrad(c, hy - 10, hy + 10, '#ffe08a', '#f0a92b'); c.fill();
+    c.lineWidth = 2.8; c.strokeStyle = OUT; c.stroke();
+    // visor
+    c.beginPath(); c.arc(hx + 1.5, hy - 0.5, 7.2, -1.0, 0.95);
+    c.lineWidth = 4.4; c.strokeStyle = '#232a33'; c.lineCap = 'round'; c.stroke();
+    // highlight
+    c.beginPath(); c.arc(hx - 3, hy - 4, 3.4, 0, TAU);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.fill();
+  }
+
+  const VEHICLES = [
+    {
+      id: 'jeep', name: 'جيب المغامرة', desc: 'السيارة التي تبدأ بها كل الأساطير. متوازنة وسهلة القيادة.',
+      price: 0, cur: 'coin', stats: [55, 62, 74],
+      mass: 1, power: 640, maxSpeed: 540, spring: 260, damp: 27,
+      wheelR: 18, wheels: [{ x: -44, y: 16, drive: 1 }, { x: 44, y: 16, drive: 1 }],
+      inertia: 1550, head: { x: 2, y: -44 },
+      draw(c) {
+        // fenders
+        c.lineCap = 'round';
+        c.strokeStyle = '#a92f1a'; c.lineWidth = 8;
+        c.beginPath(); c.arc(-44, 4, 27, Math.PI * 1.04, Math.PI * 1.96); c.stroke();
+        c.beginPath(); c.arc(44, 4, 27, Math.PI * 1.04, Math.PI * 1.96); c.stroke();
+        drawWheel(c, -44, 16, 18, this.spin[0]);
+        drawWheel(c, 44, 16, 18, this.spin[1]);
+        // main body
+        roundRect(c, -52, -22, 104, 33, 9);
+        c.fillStyle = bodyGrad(c, -22, 11, '#ff7c55', '#cf3a20'); c.fill();
+        c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+        // cabin
+        roundRect(c, -36, -52, 56, 32, 9);
+        c.fillStyle = bodyGrad(c, -52, -20, '#ff9166', '#dc4a2a'); c.fill(); c.stroke();
+        // window
+        roundRect(c, -31, -47, 32, 22, 7);
+        c.fillStyle = 'rgba(158,228,240,.92)'; c.fill();
+        c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        c.beginPath(); c.moveTo(-22, -45); c.lineTo(-14, -26);
+        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 4; c.lineCap = 'round'; c.stroke();
+        // roll cage
+        c.strokeStyle = OUT; c.lineWidth = 4.5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-38, -48); c.lineTo(-38, -18); c.stroke();
+        // hood detail
+        c.beginPath(); c.moveTo(4, -16); c.lineTo(44, -16);
+        c.strokeStyle = 'rgba(80,20,10,.35)'; c.lineWidth = 3; c.stroke();
+        // bumper
+        roundRect(c, 48, -13, 11, 17, 5); c.fillStyle = '#3b2a20'; c.fill();
+        c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke();
+        // headlight
+        c.beginPath(); c.arc(49, -6, 5.5, 0, TAU); c.fillStyle = '#ffe9a8'; c.fill();
+        c.lineWidth = 2.2; c.strokeStyle = OUT; c.stroke();
+        // spare tire
+        drawWheel(c, -58, -6, 10, 0, '#e8dcc4', '#a89372');
+        drawDriver(c, 2, -44);
+      }
+    },
+    {
+      id: 'bike', name: 'دراجة الطريق', desc: 'خفيفة وسريعة كالبرق، لكنها تحتاج توازناً حديدياً.',
+      price: 1200, cur: 'coin', stats: [84, 60, 32],
+      mass: 0.62, power: 580, maxSpeed: 650, spring: 200, damp: 18,
+      wheelR: 16, wheels: [{ x: -36, y: 14, drive: 1 }, { x: 36, y: 14, drive: 1 }],
+      inertia: 640, head: { x: -4, y: -50 },
+      draw(c) {
+        drawWheel(c, -36, 14, 16, this.spin[0], '#f6ecda', '#b9a184');
+        drawWheel(c, 36, 14, 16, this.spin[1], '#f6ecda', '#b9a184');
+        // swingarm
+        c.strokeStyle = '#4a3320'; c.lineWidth = 6; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-36, 14); c.lineTo(-8, -2); c.stroke();
+        // front fork
+        c.strokeStyle = '#cfd6da'; c.lineWidth = 6;
+        c.beginPath(); c.moveTo(36, 14); c.lineTo(26, -18); c.stroke();
+        // frame
+        c.strokeStyle = OUT; c.lineWidth = 8;
+        c.beginPath(); c.moveTo(-8, -2); c.lineTo(-2, -20); c.lineTo(26, -18); c.stroke();
+        c.strokeStyle = '#2ec4b6'; c.lineWidth = 4.5;
+        c.beginPath(); c.moveTo(-8, -2); c.lineTo(-2, -20); c.lineTo(26, -18); c.stroke();
+        // engine
+        roundRect(c, -13, -12, 21, 16, 4);
+        c.fillStyle = '#3d4a52'; c.fill();
+        c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke();
+        // exhaust
+        c.strokeStyle = '#c2b096'; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(-14, -2); c.lineTo(-34, 7); c.stroke();
+        // tank
+        roundRect(c, -4, -29, 26, 15, 7);
+        c.fillStyle = bodyGrad(c, -29, -14, '#ff7c55', '#cf3a20'); c.fill();
+        c.lineWidth = 2.8; c.strokeStyle = OUT; c.stroke();
+        // seat
+        roundRect(c, -27, -22, 25, 8, 4);
+        c.fillStyle = '#2f2118'; c.fill();
+        c.lineWidth = 2.3; c.strokeStyle = OUT; c.stroke();
+        // handlebar
+        c.strokeStyle = OUT; c.lineWidth = 5; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(26, -18); c.lineTo(33, -30); c.stroke();
+        c.beginPath(); c.moveTo(29, -31); c.lineTo(39, -28); c.stroke();
+        // rider torso
+        c.beginPath();
+        c.moveTo(-12, -18); c.lineTo(-2, -44); c.lineTo(9, -41); c.lineTo(0, -16);
+        c.closePath();
+        c.fillStyle = '#456a8f'; c.fill();
+        c.lineWidth = 2.6; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke();
+        // arm
+        c.strokeStyle = '#456a8f'; c.lineWidth = 6; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(4, -40); c.lineTo(26, -28); c.stroke();
+        drawDriver(c, -4, -50);
+      }
+    },
+    {
+      id: 'monster', name: 'شاحنة الوحش', desc: 'عجلات عملاقة تبتلع الصخور. ثقيلة لكن لا شيء يوقفها.',
+      price: 4500, cur: 'coin', stats: [48, 80, 66],
+      mass: 1.45, power: 940, maxSpeed: 500, spring: 430, damp: 44,
+      wheelR: 26, wheels: [{ x: -50, y: 20, drive: 1 }, { x: 50, y: 20, drive: 1 }],
+      inertia: 2500, head: { x: 0, y: -34 },
+      draw(c) {
+        c.strokeStyle = '#6a3d1c'; c.lineWidth = 9; c.lineCap = 'round';
+        c.beginPath(); c.arc(-50, 6, 36, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+        c.beginPath(); c.arc(50, 6, 36, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+        drawWheel(c, -50, 20, 26, this.spin[0], '#c9d3d8', '#7f8f96');
+        drawWheel(c, 50, 20, 26, this.spin[1], '#c9d3d8', '#7f8f96');
+        // chassis
+        roundRect(c, -54, -12, 108, 22, 7);
+        c.fillStyle = bodyGrad(c, -12, 10, '#8a5a34', '#5c361a'); c.fill();
+        c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+        // body
+        roundRect(c, -44, -46, 88, 38, 10);
+        c.fillStyle = bodyGrad(c, -46, -8, '#ffb03a', '#e07a12'); c.fill(); c.stroke();
+        // windows
+        roundRect(c, -38, -40, 40, 22, 7);
+        c.fillStyle = 'rgba(158,228,240,.92)'; c.fill();
+        c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        roundRect(c, 8, -40, 26, 22, 6);
+        c.fillStyle = 'rgba(158,228,240,.92)'; c.fill(); c.stroke();
+        // stripes
+        c.fillStyle = 'rgba(60,25,5,.28)';
+        c.fillRect(-44, -10, 88, 5);
+        // exhaust stacks
+        c.strokeStyle = '#c9d3d8'; c.lineWidth = 6; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(34, -44); c.lineTo(34, -60); c.stroke();
+        c.beginPath(); c.moveTo(42, -44); c.lineTo(42, -56); c.stroke();
+        // bull bar
+        c.strokeStyle = OUT; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(48, -34); c.lineTo(58, -34); c.stroke();
+        drawDriver(c, 2, -54);
+      }
+    },
+    {
+      id: 'sport', name: 'سيارة الساحل', desc: 'منخفضة، سريعة، وتطير فوق القمم. للسباقات فقط.',
+      price: 11000, cur: 'coin', stats: [96, 86, 44],
+      mass: 0.95, power: 820, maxSpeed: 720, spring: 215, damp: 21,
+      wheelR: 15, wheels: [{ x: -50, y: 14, drive: 1 }, { x: 50, y: 14, drive: 1 }],
+      inertia: 1450, head: { x: -6, y: -30 },
+      draw(c) {
+        drawWheel(c, -50, 14, 15, this.spin[0], '#e9eef2', '#9aa7b0');
+        drawWheel(c, 50, 14, 15, this.spin[1], '#e9eef2', '#9aa7b0');
+        // low wedge body
+        c.beginPath();
+        c.moveTo(-56, 8); c.lineTo(-52, -14); c.lineTo(-16, -20);
+        c.lineTo(4, -34); c.lineTo(28, -34); c.lineTo(46, -16);
+        c.lineTo(56, -8); c.lineTo(56, 8);
+        c.closePath();
+        c.fillStyle = bodyGrad(c, -34, 10, '#4ad0ff', '#1a7fc4'); c.fill();
+        c.lineWidth = 3; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke();
+        // windshield
+        c.beginPath();
+        c.moveTo(-6, -22); c.lineTo(6, -31); c.lineTo(24, -31); c.lineTo(34, -20);
+        c.closePath();
+        c.fillStyle = 'rgba(170,235,245,.9)'; c.fill();
+        c.lineWidth = 2.2; c.strokeStyle = OUT; c.stroke();
+        // racing stripe
+        c.fillStyle = 'rgba(255,255,255,.75)';
+        c.beginPath(); c.moveTo(-52, -2); c.lineTo(55, -6); c.lineTo(55, 0); c.lineTo(-52, 4); c.closePath(); c.fill();
+        // spoiler
+        roundRect(c, -64, -26, 16, 6, 3); c.fillStyle = '#1c2833'; c.fill();
+        c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        c.strokeStyle = '#1c2833'; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(-56, -22); c.lineTo(-58, -6); c.stroke();
+        // headlight
+        c.beginPath(); c.ellipse(48, -8, 6, 4, 0, 0, TAU); c.fillStyle = '#fff2b8'; c.fill();
+        c.lineWidth = 2; c.strokeStyle = OUT; c.stroke();
+        drawDriver(c, -4, -38);
+      }
+    },
+    {
+      id: 'bus', name: 'حافلة الصحراء', desc: 'حافلة الرحلات الطويلة. بطيئة لكنها تتحمل كل المطبات.',
+      price: 22000, cur: 'coin', stats: [40, 72, 60],
+      mass: 1.8, power: 1010, maxSpeed: 470, spring: 400, damp: 46,
+      wheelR: 20, wheels: [{ x: -64, y: 18, drive: 1 }, { x: 64, y: 18, drive: 1 }],
+      inertia: 3800, head: { x: 18, y: -50 },
+      draw(c) {
+        drawWheel(c, -64, 18, 20, this.spin[0], '#e8dcc4', '#a89372');
+        drawWheel(c, 64, 18, 20, this.spin[1], '#e8dcc4', '#a89372');
+        // body
+        roundRect(c, -72, -54, 144, 66, 14);
+        c.fillStyle = bodyGrad(c, -54, 12, '#fff0c9', '#f0c86a'); c.fill();
+        c.lineWidth = 3.4; c.strokeStyle = OUT; c.stroke();
+        // lower band
+        roundRect(c, -72, -14, 144, 24, 8);
+        c.fillStyle = bodyGrad(c, -14, 10, '#2ec4b6', '#1a9c91'); c.fill();
+        c.lineWidth = 3; c.strokeStyle = OUT; c.stroke();
+        // windows
+        for (let i = 0; i < 4; i++) {
+          roundRect(c, -64 + i * 30, -46, 24, 24, 7);
+          c.fillStyle = 'rgba(158,228,240,.92)'; c.fill();
+          c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        }
+        // roof rack
+        roundRect(c, -56, -62, 96, 8, 4);
+        c.fillStyle = '#6a5540'; c.fill();
+        c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        // bumper
+        roundRect(c, 68, -14, 9, 18, 4); c.fillStyle = '#3b2a20'; c.fill();
+        c.lineWidth = 2.6; c.strokeStyle = OUT; c.stroke();
+        // headlight
+        c.beginPath(); c.arc(70, -34, 5.5, 0, TAU); c.fillStyle = '#ffe9a8'; c.fill();
+        c.lineWidth = 2.2; c.strokeStyle = OUT; c.stroke();
+        drawDriver(c, 18, -50);
+      }
+    },
+    {
+      id: 'rocket', name: 'صاروخ الرمال', desc: 'نسخة تجريبية بمحرك نفاث. لأصحاب الذهب فقط.',
+      price: 8, cur: 'gold', stats: [100, 96, 58],
+      mass: 1.05, power: 1080, maxSpeed: 800, spring: 300, damp: 29,
+      wheelR: 17, wheels: [{ x: -48, y: 15, drive: 1 }, { x: 48, y: 15, drive: 1 }],
+      inertia: 1700, head: { x: 0, y: -42 },
+      draw(c) {
+        drawWheel(c, -48, 15, 17, this.spin[0], '#d8c7ff', '#8e7ab8');
+        drawWheel(c, 48, 15, 17, this.spin[1], '#d8c7ff', '#8e7ab8');
+        // body
+        c.beginPath();
+        c.moveTo(-58, 6); c.lineTo(-48, -18); c.lineTo(-6, -30);
+        c.lineTo(18, -30); c.lineTo(52, -12); c.lineTo(56, 6);
+        c.closePath();
+        c.fillStyle = bodyGrad(c, -30, 8, '#c9d6e0', '#7d8f9c'); c.fill();
+        c.lineWidth = 3; c.strokeStyle = OUT; c.lineJoin = 'round'; c.stroke();
+        // accent
+        c.beginPath();
+        c.moveTo(-50, -12); c.lineTo(-8, -24); c.lineTo(16, -24); c.lineTo(46, -10);
+        c.lineWidth = 6; c.strokeStyle = '#b98cff'; c.lineCap = 'round'; c.stroke();
+        // canopy
+        c.beginPath();
+        c.moveTo(-4, -28); c.lineTo(4, -44); c.lineTo(24, -42); c.lineTo(32, -26);
+        c.closePath();
+        c.fillStyle = 'rgba(190,240,255,.9)'; c.fill();
+        c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        // fin
+        c.beginPath(); c.moveTo(-50, -16); c.lineTo(-62, -34); c.lineTo(-44, -26); c.closePath();
+        c.fillStyle = '#b98cff'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = OUT; c.stroke();
+        // thruster glow
+        c.beginPath(); c.arc(-60, -2, 8, 0, TAU);
+        c.fillStyle = 'rgba(255,170,80,.85)'; c.fill();
+        c.beginPath(); c.arc(-60, -2, 4, 0, TAU); c.fillStyle = '#fff4c4'; c.fill();
+        drawDriver(c, 0, -42);
+      }
+    }
+  ];
+
+  /* ============================================================
+     5. GAME STATE
+     ============================================================ */
+  const GRAV = 900;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  let VW = 0, VH = 0, DPR = 1;
+
+  const G = {
+    coins: 0, gold: 0, best: 0,
+    owned: ['jeep'], selected: 'jeep',
+    mode: 'splash',
+    run: null,
+    cam: { x: 0, y: 0 },
+    parts: [], floats: [],
+    shake: 0, time: 0, landFlash: 0
+  };
+
+  const input = { gas: false, brake: false };
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    VW = window.innerWidth;
+    VH = window.innerHeight;
+    canvas.width = Math.floor(VW * DPR);
+    canvas.height = Math.floor(VH * DPR);
+    canvas.style.width = VW + 'px';
+    canvas.style.height = VH + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    resizeSplash();
+  }
+
+  function createCar(v) {
+    const y = TER.height(START_X) - (v.wheels[0].y + v.wheelR);
+    return {
+      veh: v, x: START_X, y: y, vx: 0, vy: 0,
+      angle: 0, angVel: 0, spin: [0, 0], grounded: true, groundCount: 2
+    };
+  }
+
+  function startRun() {
+    const v = VEHICLES.find((x) => x.id === G.selected) || VEHICLES[0];
+    const car = createCar(v);
+    G.run = {
+      car: car, fuel: 100, distance: 0, coins: 0, gold: 0,
+      items: [], genX: START_X, nextFuel: START_X + 2600, nextGold: START_X + 1400,
+      t: 0, over: false, stopTimer: 0, airTime: 0, wasGrounded: true, crashed: false,
+      jumpCoins: 0
+    };
+    G.cam.x = car.x - VW * 0.34;
+    G.cam.y = car.y - VH * 0.56;
+    G.parts.length = 0; G.floats.length = 0;
+    G.mode = 'playing';
+    G.shake = 0;
+    setScreen(null);
+    $('#hud').classList.add('active');
+    hideOverlays();
+    generateItems(car.x + 2800);
+    updateHud(true);
+    showAir('');
+  }
+
+  function endRun(reason) {
+    if (!G.run || G.run.over) return;
+    const r = G.run;
+    r.over = true;
+    r.overReason = reason;
+    G.mode = 'over';
+    Sound.engineOff();
+    input.gas = input.brake = false;
+    $('.pedal.gas').classList.remove('on');
+    $('.pedal.brake').classList.remove('on');
+
+    const dist = Math.floor(r.distance);
+    const bonus = Math.floor(dist * 1.2);
+    const goldBonus = Math.floor(dist / 340);
+    const isRecord = dist > G.best;
+    if (r.crashed) { Sound.crash(); G.shake = 18; }
+    G.coins += r.coins + bonus;
+    G.gold += r.gold + goldBonus;
+    if (isRecord) G.best = dist;
+
+    setTimeout(() => {
+      if (G.mode !== 'over') return;
+      $('#overTitle').textContent = r.crashed ? 'انقلبت السيارة' : 'نفد الوقود';
+      $('#overReason').textContent = r.crashed
+        ? 'لمس رأس السائق الأرض… حاول أن توازن السيارة في الهواء'
+        : 'انتهى البنزين قبل الوصول إلى العبوة التالية';
+      $('#resDist').textContent = fmt(dist) + ' م';
+      $('#resCoins').textContent = fmt(r.coins);
+      $('#resGold').textContent = fmt(r.gold);
+      $('#resBonus').textContent = fmt(bonus);
+      $('#recordTag').classList.toggle('hidden', !isRecord);
+      $('#ovOver').classList.add('active');
+    }, r.crashed ? 850 : 400);
+  }
+
+  /* ============================================================
+     6. PHYSICS
+     ============================================================ */
+  function stepCar(dt) {
+    const r = G.run;
+    if (!r || r.over) return;
+    const car = r.car, v = car.veh;
+    const fuelOK = r.fuel > 0;
+    let fx = 0, fy = v.mass * GRAV, torque = 0;
+    let grounded = 0;
+    const cos = Math.cos(car.angle), sin = Math.sin(car.angle);
+    let wheelDust = 0;
+
+    for (let i = 0; i < 2; i++) {
+      const w = v.wheels[i];
+      const rx = w.x * cos - w.y * sin;
+      const ry = w.x * sin + w.y * cos;
+      const px = car.x + rx;
+      const py = car.y + ry;
+      const gy = TER.height(px);
+      const d = py + v.wheelR - gy;
+
+      if (d > 0) {
+        grounded++;
+        const sl = TER.slope(px);
+        const len = Math.hypot(1, sl);
+        const nx = sl / len, ny = -1 / len;
+        const pvx = car.vx - car.angVel * ry;
+        const pvy = car.vy + car.angVel * rx;
+        const vn = pvx * nx + pvy * ny;
+
+        let fs = v.spring * d - v.damp * vn;
+        if (fs < 0) fs = 0;
+        if (d > 30) fs += (d - 30) * v.spring * 2.6;
+
+        const Fx = nx * fs, Fy = ny * fs;
+        fx += Fx; fy += Fy;
+        torque += rx * Fy - ry * Fx;
+
+        const tx = 1 / len, ty = sl / len;
+        const vt = pvx * tx + pvy * ty;
+        let Ft = 0;
+        const spd = Math.abs(vt);
+
+        if (fuelOK && input.gas) {
+          Ft += v.power * Math.max(0, 1 - spd / v.maxSpeed);
+        }
+        if (input.brake) {
+          if (vt > 30) Ft -= v.power * 0.95;
+          else Ft -= v.power * 0.42;
+        }
+        Ft -= vt * 0.14;
+
+        fx += tx * Ft; fy += ty * Ft;
+        torque += rx * (ty * Ft) - ry * (tx * Ft);
+        wheelDust = Math.max(wheelDust, Math.min(1, spd / 260));
+      }
+    }
+
+    car.groundCount = grounded;
+    car.grounded = grounded > 0;
+
+    if (grounded === 0) {
+      if (input.gas) car.angVel -= 3.6 * dt;
+      if (input.brake) car.angVel += 3.6 * dt;
+    }
+
+    car.angVel = clamp(car.angVel, -10, 10);
+    car.vx += (fx / v.mass) * dt;
+    car.vy += (fy / v.mass) * dt;
+    car.x += car.vx * dt;
+    car.y += car.vy * dt;
+    car.angVel += (torque / v.inertia) * dt;
+    car.angVel *= 1 - 1.1 * dt;
+    car.angle += car.angVel * dt;
+
+    // wheel spin visual
+    const spd = Math.hypot(car.vx, car.vy);
+    car.spin[0] += (car.vx * 0.9) / v.wheelR * dt;
+    car.spin[1] += (car.vx * 0.9) / v.wheelR * dt;
+
+    // dust
+    if (car.grounded && wheelDust > 0.35 && Math.random() < 0.35) {
+      const wx = car.x + (Math.random() < 0.5 ? -1 : 1) * v.wheels[0].x;
+      emit(wx, TER.height(wx) - 4, 1, {
+        vx: -car.vx * 0.25 + rnd(-40, 40), vy: rnd(-70, -20),
+        life: rnd(0.3, 0.6), size: rnd(4, 9), color: 'rgba(214,186,140,'
+      });
+    }
+
+    // head crash
+    const hx = car.x + v.head.x * cos - v.head.y * sin;
+    const hy = car.y + v.head.x * sin + v.head.y * cos;
+    if (hy > TER.height(hx) - 1) {
+      r.crashed = true;
+      burst(hx, hy, 22, '#ffcf6b');
+      endRun('crash');
+      return;
+    }
+    if (car.y > 2600) { endRun('crash'); }
+  }
+
+  function updateRun(dt) {
+    const r = G.run;
+    if (!r || r.over) return;
+    const car = r.car;
+    r.t += dt;
+
+    // fuel
+    const drain = 0.5 + (input.gas ? 1.75 : 0) + Math.abs(car.vx) / 1500;
+    if (r.fuel > 0) r.fuel = Math.max(0, r.fuel - drain * dt);
+
+    r.distance = Math.max(r.distance, (car.x - START_X) / PX_PER_M);
+
+    // air time
+    if (!car.grounded) r.airTime += dt;
+    else {
+      if (r.airTime > 1.15) {
+        const bonus = Math.round(r.airTime * 90);
+        r.coins += bonus;
+        addFloat(car.x, car.y - 80, '+' + bonus, '#ffe08a');
+        showAir('قفزة رائعة');
+        Sound.land();
+      } else if (r.airTime > 0.45) {
+        Sound.land();
+        G.landFlash = 0.5;
+      }
+      r.airTime = 0;
+    }
+
+    // out of fuel -> stop
+    if (r.fuel <= 0) {
+      if (Math.abs(car.vx) < 26) {
+        r.stopTimer += dt;
+        if (r.stopTimer > 1.4) endRun('fuel');
+      } else r.stopTimer = 0;
+    }
+
+    generateItems(car.x + 2800);
+    cullItems(car.x - 500);
+    checkPickups();
+    updateCamera(dt);
+    updateHud(false);
+    updateEngineSound();
+  }
+
+  function updateCamera(dt) {
+    const car = G.run.car;
+    const tx = car.x - VW * 0.34;
+    const ty = car.y - VH * 0.54;
+    G.cam.x += (tx - G.cam.x) * Math.min(1, dt * 7);
+    G.cam.y += (ty - G.cam.y) * Math.min(1, dt * 4.2);
+  }
+
+  function updateEngineSound() {
+    const r = G.run;
+    if (!r) return;
+    const car = r.car;
+    const rpm = clamp(Math.abs(car.vx) / (car.veh.maxSpeed * 1.05), 0, 1);
+    const load = r.fuel > 0 ? (input.gas ? 1 : (input.brake ? 0.35 : 0.12)) : 0;
+    Sound.engine(rpm, load);
+  }
+
+  /* ============================================================
+     7. ITEMS
+     ============================================================ */
+  function generateItems(until) {
+    const r = G.run;
+    if (!r) return;
+    while (r.genX < until) {
+      r.genX += rnd(215, 320);
+      const x = r.genX;
+      const n = 3 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < n; i++) {
+        const cx = x + i * 33;
+        const cy = TER.height(cx) - 54 - Math.sin((i / Math.max(1, n - 1)) * Math.PI) * 30;
+        r.items.push({ type: 'coin', x: cx, y: cy, t: Math.random() * 9, got: false });
+      }
+      if (x > r.nextFuel) {
+        r.nextFuel = x + rnd(4300, 5900);
+        r.items.push({ type: 'fuel', x: x + 70, y: TER.height(x + 70) - 52, t: Math.random() * 9, got: false });
+      }
+      if (x > r.nextGold && Math.random() < 0.55) {
+        r.nextGold = x + rnd(1700, 2900);
+        r.items.push({ type: 'gold', x: x + 150, y: TER.height(x + 150) - 78, t: Math.random() * 9, got: false });
+      }
+    }
+  }
+
+  function cullItems(minX) {
+    const r = G.run;
+    if (!r) return;
+    if (r.items.length > 40) r.items = r.items.filter((it) => it.x > minX);
+  }
+
+  function checkPickups() {
+    const r = G.run, car = r.car;
+    for (let i = 0; i < r.items.length; i++) {
+      const it = r.items[i];
+      if (it.got) continue;
+      if (it.x < car.x - 200) continue;
+      if (it.x > car.x + 250) break;
+      const dx = it.x - car.x, dy = it.y - car.y;
+      if (dx * dx + dy * dy < 44 * 44) {
+        it.got = true;
+        it.pop = 0.001;
+        if (it.type === 'coin') {
+          r.coins += 5;
+          Sound.coin();
+          burst(it.x, it.y, 6, '#ffd166');
+        } else if (it.type === 'gold') {
+          r.gold += 1;
+          Sound.gold();
+          addFloat(it.x, it.y - 10, '+1 ذهب', '#8ef0e6');
+          burst(it.x, it.y, 12, '#ffe9a8');
+        } else if (it.type === 'fuel') {
+          r.fuel = Math.min(100, r.fuel + 46);
+          Sound.fuel();
+          addFloat(it.x, it.y - 10, 'وقود +46', '#8ef0e6');
+          burst(it.x, it.y, 10, '#8ef0e6');
+        }
+      }
+    }
+  }
+
+  /* ============================================================
+     8. PARTICLES
+     ============================================================ */
+  function emit(x, y, n, o) {
+    for (let i = 0; i < n; i++) {
+      G.parts.push({
+        x: x, y: y,
+        vx: o.vx + rnd(-30, 30), vy: o.vy + rnd(-30, 30),
+        life: o.life, max: o.life, size: o.size,
+        color: o.color, grav: o.grav === undefined ? 260 : o.grav, add: o.add || false
+      });
+    }
+  }
+  function burst(x, y, n, color) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, s = rnd(60, 260);
+      G.parts.push({
+        x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40,
+        life: rnd(0.35, 0.8), max: 0.8, size: rnd(2.5, 5.5),
+        color: color, grav: 420, add: true
+      });
+    }
+  }
+  function updateParticles(dt) {
+    for (let i = G.parts.length - 1; i >= 0; i--) {
+      const p = G.parts[i];
+      p.life -= dt;
+      if (p.life <= 0) { G.parts.splice(i, 1); continue; }
+      p.vy += p.grav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    for (let i = G.floats.length - 1; i >= 0; i--) {
+      const f = G.floats[i];
+      f.life -= dt;
+      f.y -= 34 * dt;
+      if (f.life <= 0) G.floats.splice(i, 1);
+    }
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 46);
+    if (G.landFlash > 0) G.landFlash = Math.max(0, G.landFlash - dt * 2.4);
+  }
+  function addFloat(x, y, text, color) {
+    G.floats.push({ x: x, y: y, text: text, color: color, life: 1.1, max: 1.1 });
+  }
+
+  /* ============================================================
+     9. RENDERING
+     ============================================================ */
+  function drawSky(c, w, h, cam, time) {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#3ea7cd');
+    g.addColorStop(0.32, '#79cfe4');
+    g.addColorStop(0.62, '#bfe9ea');
+    g.addColorStop(0.82, '#ffe0b2');
+    g.addColorStop(1, '#ffcf9a');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+
+    // sun
+    const sx = w * 0.76 - (cam.x * 0.012) % (w * 0.4);
+    const sy = h * 0.17 - cam.y * 0.03;
+    const sg = c.createRadialGradient(sx, sy, 6, sx, sy, 180);
+    sg.addColorStop(0, 'rgba(255,247,214,.95)');
+    sg.addColorStop(0.16, 'rgba(255,238,180,.75)');
+    sg.addColorStop(0.45, 'rgba(255,216,140,.20)');
+    sg.addColorStop(1, 'rgba(255,200,120,0)');
+    c.fillStyle = sg;
+    c.beginPath(); c.arc(sx, sy, 180, 0, TAU); c.fill();
+    c.fillStyle = '#fff6d0';
+    c.beginPath(); c.arc(sx, sy, 34, 0, TAU); c.fill();
+
+    // clouds
+    const off = (cam.x * 0.05 + time * 5);
+    c.save();
+    for (let i = 0; i < 7; i++) {
+      const seed = i * 173.7;
+      const cx = ((seed * 7.3 - off) % (w + 400) + w + 400) % (w + 400) - 200;
+      const cy = h * (0.10 + (i % 3) * 0.09) + Math.sin(seed) * 18;
+      const s = 0.7 + (i % 4) * 0.22;
+      const edge = Math.min(1, Math.min((cx + 37 * s) / 90, (w - cx - 39 * s) / 90));
+      if (edge <= 0.03) continue;
+      c.globalAlpha = (0.5 + (i % 3) * 0.12) * edge;
+      cloud(c, cx, cy, s);
+    }
+    c.restore();
+  }
+
+  function cloud(c, x, y, s) {
+    c.fillStyle = '#fff8ec';
+    c.beginPath();
+    c.arc(x, y, 20 * s, 0, TAU);
+    c.arc(x + 24 * s, y + 5 * s, 15 * s, 0, TAU);
+    c.arc(x - 24 * s, y + 6 * s, 13 * s, 0, TAU);
+    c.arc(x + 7 * s, y - 12 * s, 16 * s, 0, TAU);
+    c.fill();
+  }
+
+  function hillBand(c, w, h, cam, factor, baseY, amp, freq, seed, color, haze) {
+    c.beginPath();
+    c.moveTo(0, h + 10);
+    for (let sx = 0; sx <= w + 10; sx += 12) {
+      const wx = cam.x * factor + sx;
+      const y = baseY + Math.sin(wx * freq + seed) * amp +
+        Math.sin(wx * freq * 0.47 + seed * 2.1) * amp * 0.62 +
+        Math.sin(wx * freq * 2.1 + seed) * amp * 0.1;
+      c.lineTo(sx, y);
+    }
+    c.lineTo(w + 10, h + 10);
+    c.closePath();
+    const g = c.createLinearGradient(0, baseY - amp * 1.4, 0, baseY + amp * 3.4);
+    g.addColorStop(0, color);
+    g.addColorStop(0.55, color);
+    g.addColorStop(1, haze);
+    c.fillStyle = g;
+    c.fill();
+  }
+
+  function drawBackdrop(c, w, h, cam, time) {
+    drawSky(c, w, h, cam, time);
+    const sag = clamp(cam.y * 0.06, -60, 80);
+    hillBand(c, w, h, cam, 0.08, h * 0.60 + sag, 46, 0.0016, 1.2, '#a9d3de', '#d9eef2');
+    hillBand(c, w, h, cam, 0.16, h * 0.68 + sag * 1.2, 52, 0.0021, 3.4, '#86bda9', '#c9e4dd');
+    hillBand(c, w, h, cam, 0.3, h * 0.76 + sag * 1.4, 48, 0.0032, 5.1, '#5f9c6f', '#8fc48f');
+  }
+
+  function drawTerrain(c, cam, w, h) {
+    const x0 = cam.x - 40, x1 = cam.x + w + 40;
+    const bottom = cam.y + h + 80;
+
+    c.beginPath();
+    c.moveTo(x0, bottom);
+    for (let x = x0; x <= x1; x += 7) c.lineTo(x, TER.height(x));
+    c.lineTo(x1, bottom);
+    c.closePath();
+    const g = c.createLinearGradient(0, cam.y + h * 0.1, 0, bottom);
+    g.addColorStop(0, '#8a6039');
+    g.addColorStop(0.3, '#6d4a29');
+    g.addColorStop(1, '#37230f');
+    c.fillStyle = g;
+    c.fill();
+
+    // rock strata
+    for (let k = 0; k < 3; k++) {
+      const off = 62 + k * 96;
+      c.beginPath();
+      for (let x = x0; x <= x1; x += 16) {
+        const y = TER.height(x) + off + Math.sin(x * 0.009 + k * 2.1) * 9;
+        if (x === x0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.strokeStyle = 'rgba(34,19,8,' + (0.28 - k * 0.055) + ')';
+      c.lineWidth = 7 + k * 4;
+      c.stroke();
+    }
+    // pebbles
+    const r0 = Math.floor(x0 / 190) * 190;
+    for (let x = r0; x < x1; x += 190) {
+      const sv = Math.abs(Math.sin(x * 0.0077));
+      if (sv < 0.42) continue;
+      const y = TER.height(x) + 30 + sv * 34;
+      c.beginPath();
+      c.ellipse(x, y, 11 + sv * 9, 6 + sv * 4, sv, 0, TAU);
+      c.fillStyle = 'rgba(48,29,13,.55)';
+      c.fill();
+      c.strokeStyle = 'rgba(160,118,72,.16)';
+      c.lineWidth = 2;
+      c.stroke();
+    }
+
+    // grass layers
+    const path = () => {
+      c.beginPath();
+      for (let x = x0; x <= x1; x += 7) {
+        const y = TER.height(x);
+        if (x === x0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+    };
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    path(); c.lineWidth = 17; c.strokeStyle = '#3f7530'; c.stroke();
+    path(); c.lineWidth = 11; c.strokeStyle = '#66b544'; c.stroke();
+    path(); c.lineWidth = 4; c.strokeStyle = '#8ed158'; c.stroke();
+
+    // grass tufts
+    const s0 = Math.floor(x0 / 76) * 76;
+    c.strokeStyle = 'rgba(126,200,80,.85)';
+    c.lineWidth = 2.4;
+    c.beginPath();
+    for (let x = s0; x < x1; x += 76) {
+      const r = (Math.abs(Math.sin(x * 0.0131) * 1000) % 10);
+      if (r > 6.2) continue;
+      const y = TER.height(x) - 9;
+      c.moveTo(x, y); c.lineTo(x - 4, y - 9);
+      c.moveTo(x, y); c.lineTo(x + 1, y - 12);
+      c.moveTo(x, y); c.lineTo(x + 5, y - 8);
+    }
+    c.stroke();
+  }
+
+  function drawCoin(c, x, y, t) {
+    const bob = Math.sin(t * 3) * 4;
+    const sq = Math.abs(Math.cos(t * 2.1));
+    c.save();
+    c.translate(x, y + bob);
+    c.beginPath(); c.arc(0, 0, 17, 0, TAU);
+    c.fillStyle = 'rgba(255,208,90,.16)'; c.fill();
+    c.beginPath();
+    c.ellipse(0, 0, 9.5 * (0.4 + 0.6 * sq), 9.5, 0, 0, TAU);
+    c.fillStyle = sq > 0.55 ? '#ffc843' : '#e5a427';
+    c.fill();
+    c.lineWidth = 2.2; c.strokeStyle = '#a8650f'; c.stroke();
+    if (sq > 0.6) {
+      c.beginPath();
+      c.ellipse(0, 0, 5.2 * (0.4 + 0.6 * sq), 5.2, 0, 0, TAU);
+      c.strokeStyle = '#e08b1c'; c.lineWidth = 1.7; c.stroke();
+    }
+    c.restore();
+  }
+
+  function drawGoldItem(c, x, y, t) {
+    const bob = Math.sin(t * 2.4 + 1) * 5;
+    c.save();
+    c.translate(x, y + bob);
+    c.beginPath(); c.arc(0, 0, 22, 0, TAU);
+    c.fillStyle = 'rgba(255,232,150,.18)'; c.fill();
+    c.beginPath();
+    c.moveTo(-12, 8); c.lineTo(12, 8); c.lineTo(8, -3); c.lineTo(-8, -3); c.closePath();
+    c.fillStyle = '#ffd166'; c.fill();
+    c.lineWidth = 2.2; c.strokeStyle = '#9c5c0c'; c.lineJoin = 'round'; c.stroke();
+    c.beginPath();
+    c.moveTo(-8, -3); c.lineTo(8, -3); c.lineTo(6, -7); c.lineTo(-6, -7); c.closePath();
+    c.fillStyle = '#ffe9a8'; c.fill(); c.stroke();
+    c.restore();
+  }
+
+  function drawFuelItem(c, x, y, t) {
+    const bob = Math.sin(t * 2.7 + 2) * 4;
+    c.save();
+    c.translate(x, y + bob);
+    c.beginPath(); c.arc(0, 0, 20, 0, TAU);
+    c.fillStyle = 'rgba(46,196,182,.16)'; c.fill();
+    roundRect(c, -11, -13, 22, 27, 5);
+    c.fillStyle = '#e2493c'; c.fill();
+    c.lineWidth = 2.3; c.strokeStyle = OUT; c.stroke();
+    roundRect(c, -4, -17, 8, 5, 2);
+    c.fillStyle = '#b9a184'; c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    roundRect(c, -7, -5, 14, 9, 2); c.fill();
+    c.fillStyle = '#e2493c';
+    c.beginPath();
+    c.moveTo(0, -3.4); c.quadraticCurveTo(3.4, 0, 0, 2.4); c.quadraticCurveTo(-3.4, 0, 0, -3.4);
+    c.fill();
+    c.restore();
+  }
+
+  function drawCar(c, car) {
+    const gy = TER.height(car.x);
+    c.save();
+    c.globalAlpha = clamp(0.26 - (gy - car.y) / 900, 0.05, 0.26);
+    c.fillStyle = '#1b0f07';
+    c.beginPath();
+    c.ellipse(car.x, gy + 4, 60, 8, 0, 0, TAU);
+    c.fill();
+    c.restore();
+
+    c.save();
+    c.translate(car.x, car.y);
+    c.rotate(car.angle);
+    c.lineJoin = 'round';
+    car.veh.draw.call(car, c);
+    c.restore();
+  }
+
+  function drawParticles(c) {
+    c.save();
+    for (let i = 0; i < G.parts.length; i++) {
+      const p = G.parts[i];
+      const a = clamp(p.life / p.max, 0, 1);
+      if (p.color.indexOf('rgba') === 0) {
+        c.fillStyle = p.color + (a * 0.5) + ')';
+      } else {
+        c.globalAlpha = a;
+        c.fillStyle = p.color;
+        if (p.add) c.globalCompositeOperation = 'lighter';
+      }
+      c.beginPath();
+      c.arc(p.x, p.y, p.size * (0.4 + a * 0.6), 0, TAU);
+      c.fill();
+      c.globalCompositeOperation = 'source-over';
+      c.globalAlpha = 1;
+    }
+    c.restore();
+  }
+
+  function drawWorld(c, cam, w, h, time) {
+    drawBackdrop(c, w, h, cam, time);
+    c.save();
+    c.translate(-cam.x, -cam.y);
+
+    drawTerrain(c, cam, w, h);
+
+    const r = G.run;
+    if (r) {
+      for (let i = 0; i < r.items.length; i++) {
+        const it = r.items[i];
+        if (it.got) continue;
+        if (it.x < cam.x - 80 || it.x > cam.x + w + 80) continue;
+        if (it.type === 'coin') drawCoin(c, it.x, it.y, it.t + time);
+        else if (it.type === 'gold') drawGoldItem(c, it.x, it.y, it.t + time);
+        else drawFuelItem(c, it.x, it.y, it.t + time);
+      }
+      drawCar(c, r.car);
+    }
+    drawParticles(c);
+
+    // floating texts
+    for (let i = 0; i < G.floats.length; i++) {
+      const f = G.floats[i];
+      const a = clamp(f.life / f.max, 0, 1);
+      c.globalAlpha = a;
+      c.fillStyle = f.color;
+      c.font = '800 20px "Baloo Bhaijaan 2", system-ui, sans-serif';
+      c.textAlign = 'center';
+      c.lineWidth = 4;
+      c.strokeStyle = 'rgba(30,16,8,.65)';
+      c.strokeText(f.text, f.x, f.y);
+      c.fillText(f.text, f.x, f.y);
+      c.globalAlpha = 1;
+    }
+    c.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (!G.run) {
+      ctx.fillStyle = '#120c08';
+      ctx.fillRect(0, 0, VW, VH);
+      return;
+    }
+    const sh = G.shake;
+    const ox = sh ? Math.sin(G.time * 61) * sh * 0.6 : 0;
+    const oy = sh ? Math.cos(G.time * 47) * sh * 0.5 : 0;
+    ctx.save();
+    ctx.translate(ox, oy);
+    drawWorld(ctx, G.cam, VW, VH, G.time);
+    ctx.restore();
+    const vg = ctx.createLinearGradient(0, VH * 0.6, 0, VH);
+    vg.addColorStop(0, 'rgba(16,9,4,0)');
+    vg.addColorStop(1, 'rgba(16,9,4,.58)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, VH * 0.6, VW, VH * 0.4);
+  }
+
+  /* ============================================================
+     10. SPLASH HERO ART
+     ============================================================ */
+  function drawHero(c, w, h) {
+    const HX = 2380;
+    const slope = TER.slope(HX);
+    const cy = TER.height(HX) - 34;
+    const cam = { x: HX - w * 0.62, y: cy - h * 0.66 };
+    const car = {
+      x: HX, y: cy, angle: Math.atan(slope) * 0.9, spin: [1.1, 1.1], veh: VEHICLES[0]
+    };
+    drawBackdrop(c, w, h, cam, 0);
+    c.save();
+    c.translate(-cam.x, -cam.y);
+    drawTerrain(c, cam, w, h);
+    // trail of coins ahead
+    for (let i = 0; i < 5; i++) {
+      const cx = HX + 130 + i * 62;
+      const cyy = TER.height(cx) - 60 - Math.sin(i / 4 * Math.PI) * 42;
+      drawCoin(c, cx, cyy, i * 0.6);
+    }
+    drawCar(c, car);
+    c.restore();
+    // vignette bottom for text legibility
+    const vg = c.createLinearGradient(0, h * 0.55, 0, h);
+    vg.addColorStop(0, 'rgba(10,6,3,0)');
+    vg.addColorStop(1, 'rgba(10,6,3,.82)');
+    c.fillStyle = vg;
+    c.fillRect(0, h * 0.55, w, h * 0.45);
+  }
+
+  let splashCtx = null;
+  function resizeSplash() {
+    const sc = document.getElementById('splashCanvas');
+    if (!sc) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    sc.width = Math.floor(w * dpr);
+    sc.height = Math.floor(h * dpr);
+    sc.style.width = w + 'px';
+    sc.style.height = h + 'px';
+    splashCtx = sc.getContext('2d');
+    splashCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawHero(splashCtx, w, h);
+  }
+
+  /* ============================================================
+     11. UI
+     ============================================================ */
+  let lastDistShown = -1, lastFuelShown = -1, airTimer = null;
+
+  function setScreen(id) {
+    document.querySelectorAll('.screen').forEach((s) => {
+      s.classList.toggle('active', s.id === id);
+    });
+  }
+  function hideOverlays() {
+    document.querySelectorAll('.overlay').forEach((o) => o.classList.remove('active'));
+  }
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 1900);
+  }
+  function showAir(text) {
+    const b = $('#airBadge');
+    if (!text) { b.classList.remove('show'); return; }
+    b.textContent = text;
+    b.classList.add('show');
+    clearTimeout(airTimer);
+    airTimer = setTimeout(() => b.classList.remove('show'), 1400);
+  }
+
+  function updateHud(force) {
+    const r = G.run;
+    if (!r) return;
+    $('#hudCoins').textContent = fmt(r.coins);
+    $('#hudGold').textContent = fmt(r.gold);
+    const d = Math.floor(r.distance);
+    if (force || d !== lastDistShown) {
+      $('#hudDist').textContent = fmt(d);
+      lastDistShown = d;
+    }
+    const f = Math.round(r.fuel);
+    if (force || f !== lastFuelShown) {
+      lastFuelShown = f;
+      const el = $('#fuelFill');
+      el.style.width = clamp(r.fuel, 0, 100) + '%';
+      el.classList.toggle('low', r.fuel < 38 && r.fuel >= 16);
+      el.classList.toggle('crit', r.fuel < 16);
+    }
+  }
+
+  function drawPreview(cv, v) {
+    const c = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const g = c.createRadialGradient(w / 2, h * 0.4, 20, w / 2, h * 0.55, w * 0.72);
+    g.addColorStop(0, '#6b4730');
+    g.addColorStop(1, '#2a1a12');
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    const SCL = { jeep: 2.55, bike: 2.85, monster: 2.3, sport: 2.45, bus: 2.25, rocket: 2.45 };
+    const s = SCL[v.id] || 2.4;
+    c.fillStyle = 'rgba(0,0,0,.22)';
+    c.beginPath();
+    c.ellipse(w / 2, h * 0.55 + 33 * s, w * 0.3, h * 0.062, 0, 0, TAU);
+    c.fill();
+    c.save();
+    c.translate(w / 2, h * 0.55);
+    c.scale(s, s);
+    c.lineJoin = 'round';
+    v.draw.call({ spin: [0.8, 0.8] }, c);
+    c.restore();
+  }
+
+  const statNames = ['سرعة', 'قوة', 'توازن'];
+
+  function renderGarage() {
+    $('#walletCoins').textContent = fmt(G.coins);
+    $('#walletGold').textContent = fmt(G.gold);
+    $('#bestDist').textContent = fmt(G.best);
+    $('#ownedCount').textContent = G.owned.length;
+
+    const strip = $('#carStrip');
+    const scrollPos = strip.scrollLeft;
+    strip.innerHTML = '';
+
+    VEHICLES.forEach((v, idx) => {
+      const owned = G.owned.indexOf(v.id) >= 0;
+      const sel = G.selected === v.id;
+      const card = document.createElement('div');
+      card.className = 'car-card' + (sel ? ' selected' : '') + (owned ? '' : ' locked');
+      card.dataset.id = v.id;
+
+      let action = '';
+      if (owned && sel) {
+        action = '<div class="owned-tag"><svg style="width:18px;height:18px"><use href="#i-check"/></svg>مختارة</div>';
+      } else if (owned) {
+        action = '<button class="btn sm" data-act="select">اختيار</button>';
+      } else {
+        const icon = v.cur === 'gold' ? 'i-gold' : 'i-coin';
+        action = '<div class="price-tag"><svg><use href="#' + icon + '"/></svg>' + fmt(v.price) + '</div>' +
+          '<button class="btn sm" data-act="buy">شراء</button>';
+      }
+
+      let statsHtml = '';
+      v.stats.forEach((val, i) => {
+        statsHtml += '<div class="stat"><b>' + statNames[i] + '</b><div class="stat-track"><div class="stat-fill' +
+          (i === 1 ? ' t2' : i === 2 ? ' t3' : '') + '" style="width:' + val + '%"></div></div></div>';
+      });
+
+      card.innerHTML =
+        '<div class="car-preview-wrap">' +
+          '<canvas class="car-preview" width="600" height="300"></canvas>' +
+          '<span class="car-badge' + (owned ? ' owned' : '') + '">' + (owned ? 'مملوكة' : 'مقفلة') + '</span>' +
+        '</div>' +
+        '<h3 class="car-name">' + v.name + '</h3>' +
+        '<p class="car-desc">' + v.desc + '</p>' +
+        '<div class="stats">' + statsHtml + '</div>' +
+        '<div class="car-action">' + action + '</div>';
+
+      strip.appendChild(card);
+      drawPreview(card.querySelector('canvas'), v);
+    });
+
+    strip.scrollLeft = scrollPos;
+
+    const dots = $('#garageDots');
+    dots.innerHTML = '';
+    VEHICLES.forEach((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (v.id === G.selected ? ' on' : '');
+      dots.appendChild(d);
+    });
+    requestAnimationFrame(() => {
+      const sel = strip.querySelector('.car-card.selected');
+      if (sel && !strip._scrolled) {
+        sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+        strip._scrolled = true;
+      }
+    });
+  }
+
+  function updateDots() {
+    const strip = $('#carStrip');
+    const cards = Array.prototype.slice.call(strip.children);
+    const mid = strip.getBoundingClientRect().left + strip.clientWidth / 2;
+    let best = 0, bd = 1e9;
+    cards.forEach((cd, i) => {
+      const r = cd.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - mid);
+      if (d < bd) { bd = d; best = i; }
+    });
+    const dots = $('#garageDots').children;
+    for (let i = 0; i < dots.length; i++) dots[i].classList.toggle('on', i === best);
+  }
+
+  function openGarage() {
+    G.mode = 'garage';
+    Sound.engineOff();
+    $('#hud').classList.remove('active');
+    hideOverlays();
+    setScreen('garage');
+    renderGarage();
+  }
+
+  function tryBuy(v) {
+    if (v.cur === 'gold') {
+      if (G.gold < v.price) { Sound.deny(); toast('تحتاج ' + v.price + ' ذهب — اجمع المزيد'); return; }
+      G.gold -= v.price;
+    } else {
+      if (G.coins < v.price) {
+        Sound.deny();
+        toast('تحتاج ' + fmt(v.price - G.coins) + ' عملة إضافية');
+        return;
+      }
+      G.coins -= v.price;
+    }
+    G.owned.push(v.id);
+    G.selected = v.id;
+    Sound.buy();
+    toast('مبروك، ' + v.name + ' صارت لك');
+    renderGarage();
+  }
+
+  function selectCar(v) {
+    G.selected = v.id;
+    Sound.click();
+    renderGarage();
+  }
+
+  function pauseGame() {
+    if (G.mode !== 'playing') return;
+    G.mode = 'paused';
+    Sound.engineOff();
+    input.gas = input.brake = false;
+    $('.pedal.gas').classList.remove('on');
+    $('.pedal.brake').classList.remove('on');
+    $('#ovPause').classList.add('active');
+  }
+
+  function resumeGame() {
+    if (G.mode !== 'paused') return;
+    G.mode = 'playing';
+    $('#ovPause').classList.remove('active');
+    Sound.resume();
+    lastTs = 0;
+  }
+
+  function resetToGarage() {
+    G.mode = 'garage';
+    G.run = null;
+    Sound.engineOff();
+    $('#hud').classList.remove('active');
+    hideOverlays();
+    openGarage();
+  }
+
+  /* ============================================================
+     12. LOOP + INPUT + INIT
+     ============================================================ */
+  let lastTs = 0, acc = 0;
+
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    if (!lastTs) lastTs = ts;
+    let dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.08) dt = 0.08;
+    if (dt < 0) dt = 0;
+    G.time += dt;
+
+    if (G.mode === 'playing' && G.run) {
+      acc += dt;
+      let guard = 0;
+      const H = 1 / 240;
+      while (acc >= H && guard < 16) {
+        stepCar(H);
+        acc -= H;
+        guard++;
+      }
+      updateRun(dt);
+    } else {
+      acc = 0;
+    }
+    updateParticles(dt);
+    draw();
+  }
+
+  function bindPedal(el, key) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      input[key] = true;
+      el.classList.add('on');
+      Sound.resume();
+    });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  function initInput() {
+    bindPedal($('#btnGas'), 'gas');
+    bindPedal($('#btnBrake'), 'brake');
+    const clear = () => {
+      input.gas = input.brake = false;
+      $('.pedal.gas').classList.remove('on');
+      $('.pedal.brake').classList.remove('on');
+    };
+    window.addEventListener('pointerup', clear);
+    window.addEventListener('pointercancel', clear);
+    window.addEventListener('blur', clear);
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'd' || k === 'D' || k === ' ') {
+        input.gas = true; $('#btnGas').classList.add('on'); e.preventDefault();
+      } else if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+        input.brake = true; $('#btnBrake').classList.add('on'); e.preventDefault();
+      } else if (k === 'Escape' || k === 'p' || k === 'P') {
+        if (G.mode === 'playing') pauseGame();
+        else if (G.mode === 'paused') resumeGame();
+      } else if (k === 'Enter' && G.mode === 'over') {
+        $('#ovOver').classList.remove('active');
+        startRun();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'd' || k === 'D' || k === ' ') {
+        input.gas = false; $('#btnGas').classList.remove('on');
+      } else if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
+        input.brake = false; $('#btnBrake').classList.remove('on');
+      }
+    });
+  }
+
+  function initUI() {
+    $('#btnStart').addEventListener('click', () => {
+      Sound.init();
+      Sound.resume();
+      Sound.click();
+      openGarage();
+    });
+    $('#btnHelp').addEventListener('click', () => { Sound.init(); Sound.click(); $('#ovHelp').classList.add('active'); });
+    $('#btnHelpClose').addEventListener('click', () => { Sound.click(); $('#ovHelp').classList.remove('active'); });
+    $('#btnGarageBack').addEventListener('click', () => { Sound.click(); setScreen('splash'); G.mode = 'splash'; resizeSplash(); });
+    $('#btnDrive').addEventListener('click', () => { Sound.resume(); Sound.click(); startRun(); });
+    $('#btnPause').addEventListener('click', () => { Sound.click(); pauseGame(); });
+    $('#btnResume').addEventListener('click', () => { Sound.click(); resumeGame(); });
+    $('#btnRestartPause').addEventListener('click', () => { Sound.click(); $('#ovPause').classList.remove('active'); startRun(); });
+    $('#btnToGarage').addEventListener('click', () => { Sound.click(); resetToGarage(); });
+    $('#btnRetry').addEventListener('click', () => {
+      Sound.click();
+      $('#ovOver').classList.remove('active');
+      startRun();
+    });
+    $('#btnOverGarage').addEventListener('click', () => { Sound.click(); $('#ovOver').classList.remove('active'); openGarage(); });
+
+    $('#carStrip').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const card = btn.closest('.car-card');
+      if (!card) return;
+      const v = VEHICLES.find((x) => x.id === card.dataset.id);
+      if (!v) return;
+      if (btn.dataset.act === 'buy') tryBuy(v);
+      else if (btn.dataset.act === 'select') selectCar(v);
+    });
+
+    let dotRaf = 0;
+    $('#carStrip').addEventListener('scroll', () => {
+      if (dotRaf) return;
+      dotRaf = requestAnimationFrame(() => { dotRaf = 0; updateDots(); });
+    });
+
+    const tgM = $('#tgMusic'), tgS = $('#tgSfx');
+    tgM.addEventListener('click', () => {
+      const on = !tgM.classList.contains('on');
+      tgM.classList.toggle('on', on);
+      Sound.init();
+      Sound.setMusic(on);
+      if (on && !Sound.musicTimer) Sound.startMusic();
+    });
+    tgS.addEventListener('click', () => {
+      const on = !tgS.classList.contains('on');
+      tgS.classList.toggle('on', on);
+      Sound.sfxOn = on;
+      if (!on) Sound.engineOff();
+    });
+
+    const ss = $('#splashSound');
+    ss.addEventListener('click', () => {
+      Sound.init();
+      Sound.resume();
+      const on = !Sound.musicOn;
+      Sound.setMusic(on);
+      if (on) Sound.startMusic();
+      ss.classList.toggle('off', !on);
+      ss.innerHTML = '<svg><use href="#' + (on ? 'i-sound' : 'i-mute') + '"/></svg>';
+    });
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 180));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && G.mode === 'playing') pauseGame();
+  });
+
+  resize();
+  initInput();
+  initUI();
+  drawHero(document.getElementById('splashCanvas').getContext('2d'), window.innerWidth, window.innerHeight);
+  requestAnimationFrame(loop);
+
+  // test hooks
+  window.__hcr = {
+    state: () => ({
+      mode: G.mode,
+      coins: G.coins, gold: G.gold, owned: G.owned.slice(), selected: G.selected,
+      best: G.best,
+      run: G.run ? {
+        x: G.run.car.x, y: G.run.car.y, vx: G.run.car.vx, vy: G.run.car.vy,
+        angle: G.run.car.angle, grounded: G.run.car.grounded,
+        fuel: G.run.fuel, distance: G.run.distance, coins: G.run.coins, gold: G.run.gold,
+        over: G.run.over
+      } : null
+    }),
+    setInput: (g, b) => { input.gas = !!g; input.brake = !!b; },
+    start: () => startRun(),
+    garage: () => openGarage(),
+    select: (id) => { G.selected = id; },
+    addMoney: (c, g) => { G.coins += c; G.gold += g; },
+    step: (n) => { for (let i = 0; i < n; i++) stepCar(1 / 240); updateRun(1 / 60); },
+    end: (why) => endRun(why || 'crash')
+  };
+})();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>
